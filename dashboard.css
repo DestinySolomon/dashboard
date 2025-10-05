@@ -1,0 +1,1115 @@
+/* ==================== GLOBAL STYLES & VARIABLES ==================== */
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap");
+
+:root {
+  --deep-navy: #0a192f;
+  --navy: #071226;
+  --panel: #112240;
+  --cyan: #3bafda;
+  --green: #3ddc97;
+  --white: #e6f1ff; /* Slightly off-white for better readability */
+  --slate: #8892b0;
+  --loss-red: #e96d76;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Poppins", sans-serif;
+}
+
+body {
+  background-color: var(--deep-navy);
+  color: var(--white);
+  overflow-x: hidden; /* Prevents horizontal scroll */
+}
+
+/* Add these new styles to your existing style.css file */
+
+/* ==================== SUBSCRIPTION OVERLAY STYLES ==================== */
+.subscription-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(10, 25, 47, 0.8); /* --deep-navy with opacity */
+  z-index: 2000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 1rem;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.subscription-overlay.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.subscription-box {
+  background-color: var(--panel);
+  padding: 2.5rem;
+  border-radius: 12px;
+  text-align: center;
+  max-width: 500px;
+  border: 1px solid var(--cyan);
+}
+
+.subscription-box i {
+  font-size: 3rem;
+  color: var(--cyan);
+  margin-bottom: 1rem;
+}
+
+.subscription-box h2 {
+  color: var(--white);
+  font-size: 1.8rem;
+  margin-bottom: 1rem;
+}
+
+.subscription-box p {
+  color: var(--slate);
+  margin-bottom: 2rem;
+  line-height: 1.6;
+}
+
+.btn-subscribe {
+  width: auto;
+  padding: 0.8rem 2.5rem;
+  font-size: 1.1rem;
+}
+
+/* Blur effect for the main dashboard when the overlay is active */
+.dashboard-container.blurred {
+  filter: blur(5px);
+  transition: filter 0.3s ease;
+}
+
+.dashboard-container {
+  display: flex;
+  min-height: 100vh;
+  position: relative;
+}
+
+/* ==================== SIDEBAR STYLES ==================== */
+.sidebar {
+  background-color: var(--navy);
+  width: 250px;
+  padding: 1.5rem 1rem;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0; /* Prevents sidebar from shrinking */
+  transition: transform 0.3s ease-in-out;
+}
+
+.sidebar-top .logo {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  text-decoration: none;
+  color: var(--white);
+  margin-bottom: 2.5rem;
+  padding-left: 0.5rem;
+}
+
+.logo i {
+  font-size: 2rem;
+  color: var(--cyan);
+}
+
+.logo h1 {
+  font-size: 1.5rem;
+}
+
+.sidebar-nav .nav-link {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem 1rem;
+  margin-bottom: 0.5rem;
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--slate);
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.sidebar-nav .nav-link:hover {
+  background-color: var(--panel);
+  color: var(--white);
+}
+
+.sidebar-nav .nav-link.active {
+  background-color: var(--panel);
+  color: var(--cyan);
+}
+
+.sidebar-nav .nav-link.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 70%;
+  width: 4px;
+  background-color: var(--cyan);
+  border-radius: 0 4px 4px 0;
+}
+
+.nav-link i {
+  font-size: 1.2rem;
+  width: 20px;
+  text-align: center;
+}
+
+/* ==================== MAIN CONTENT & NAVBAR ==================== */
+.main-content {
+  flex-grow: 1; /* Allows content to take up remaining space */
+  padding: 0 2rem;
+  overflow-y: auto;
+}
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.5rem 0;
+  width: 100%;
+}
+
+.menu-toggle {
+  display: none; /* Hidden on desktop */
+  font-size: 1.5rem;
+  color: var(--slate);
+  cursor: pointer;
+}
+
+.navbar-left {
+  flex-grow: 1;
+}
+
+.navbar-left h2 {
+  font-weight: 400;
+  color: var(--slate);
+}
+
+.navbar-left strong {
+  color: var(--cyan);
+  font-weight: 600;
+}
+
+.navbar-right {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.icon-wrapper {
+  position: relative;
+  font-size: 1.5rem;
+  color: var(--slate);
+  cursor: pointer;
+}
+
+.notification-dot {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 8px;
+  height: 8px;
+  background-color: var(--green);
+  border-radius: 50%;
+  border: 2px solid var(--deep-navy);
+}
+
+.profile-wrapper {
+  position: relative;
+}
+
+.profile-pic {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.subscription-badge {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 12px;
+  height: 12px;
+  background-color: var(--green);
+  border: 2px solid var(--deep-navy);
+  border-radius: 50%;
+}
+
+/* ======================================================= */
+/* ============= USER DROPDOWN MENU STYLES =============== */
+/* ======================================================= */
+/* The .profile-wrapper needs to be relative for positioning */
+/* .profile-wrapper {
+    position: relative;
+} */
+
+.dropdown-menu {
+  position: absolute;
+  top: 55px; /* Position it below the profile icon */
+  right: 0;
+  width: 220px;
+  background-color: var(--panel);
+  border-radius: 8px;
+  border: 1px solid var(--deep-navy);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  z-index: 100;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-10px);
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+}
+
+.dropdown-menu.active {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.dropdown-header {
+  padding: 1rem;
+  border-bottom: 1px solid var(--deep-navy);
+}
+
+.dropdown-header .user-name {
+  display: block;
+  font-weight: 600;
+  color: var(--white);
+}
+
+.dropdown-header .user-email {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--slate);
+}
+
+.dropdown-menu ul {
+  list-style: none;
+  padding: 0.5rem 0;
+}
+
+.dropdown-menu ul li a {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.75rem 1rem;
+  text-decoration: none;
+  color: var(--slate);
+  font-size: 0.95rem;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.dropdown-menu ul li a:hover {
+  background-color: var(--deep-navy);
+  color: var(--cyan);
+}
+
+.dropdown-menu ul li a i {
+  width: 16px; /* Ensures icons are aligned */
+}
+
+/* ==================== CARDS GRID STYLES ==================== */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+  padding-bottom: 2rem;
+}
+
+.card {
+  background-color: var(--panel);
+  padding: 1.5rem;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+}
+
+.card.large-card {
+  grid-column: span 2;
+}
+
+.card h3 {
+  color: var(--slate);
+  font-weight: 500;
+  margin-bottom: 1.5rem;
+}
+
+/* Discipline Score Card */
+.score-gauge {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  margin: 0 auto;
+  display: grid;
+  place-items: center;
+  background: conic-gradient(
+    var(--green) 306deg,
+    var(--deep-navy) 0
+  ); /* 85% of 360 is 306 */
+}
+
+.score-value {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background-color: var(--panel);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--green);
+}
+
+.score-value span {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--slate);
+  margin-top: 10px;
+  margin-left: 2px;
+}
+
+.status-good {
+  text-align: center;
+  margin-top: 1.5rem;
+  color: var(--green);
+  font-weight: 500;
+}
+
+/* Rules Card */
+.rule-item {
+  margin-bottom: 1rem;
+}
+
+.rule-item label {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: var(--slate);
+}
+
+.progress-bar {
+  width: 100%;
+  height: 10px;
+  background-color: var(--deep-navy);
+  border-radius: 5px;
+  overflow: hidden;
+  margin-bottom: 0.5rem;
+}
+
+.progress {
+  height: 100%;
+  background-color: var(--green);
+  border-radius: 5px;
+}
+.progress.loss {
+  background-color: var(--loss-red);
+}
+
+.rule-item span {
+  font-size: 0.9rem;
+  color: var(--slate);
+}
+
+/* Alerts & Locked Trades Card */
+.alert-list {
+  list-style: none;
+  flex-grow: 1;
+}
+
+.alert-list li {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--deep-navy);
+}
+.alert-list li:last-child {
+  border-bottom: none;
+}
+.alert-list li small {
+  color: var(--slate);
+}
+
+.locked-trade {
+  text-align: center;
+  margin-top: 1rem;
+}
+.locked-trade .pair {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+.long {
+  color: var(--green);
+}
+.short {
+  color: var(--loss-red);
+}
+.timer {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--cyan);
+  margin-bottom: 0.5rem;
+}
+.status-locked {
+  color: var(--cyan);
+  font-weight: 500;
+}
+
+/* Button Styles */
+.btn {
+  padding: 0.8rem 1.5rem;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  width: 100%;
+  margin-top: auto;
+}
+.btn-primary {
+  background-color: var(--cyan);
+  color: var(--navy);
+}
+.btn-primary:hover {
+  opacity: 0.9;
+}
+.btn-secondary {
+  background-color: transparent;
+  color: var(--cyan);
+  border: 1px solid var(--cyan);
+}
+.btn-secondary:hover {
+  background-color: var(--cyan);
+  color: var(--navy);
+}
+
+.action-buttons {
+  display: flex;
+  flex-direction: column; /* Stack buttons on smaller screens initially */
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+/* Make buttons side-by-side if there's enough space */
+@media screen and (min-width: 400px) {
+  .action-buttons {
+    flex-direction: row;
+  }
+}
+
+/* ======================================================= */
+/* ==================== RESPONSIVE CODE ==================== */
+/* ======================================================= */
+@media screen and (max-width: 992px) {
+  .sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    height: 100%;
+    z-index: 1000;
+    transform: translateX(-100%); /* Hide sidebar off-screen */
+  }
+
+  .sidebar.active {
+    transform: translateX(0); /* Show sidebar */
+  }
+
+  .main-content {
+    padding: 0 1rem; /* Adjust padding for mobile */
+  }
+
+  .navbar {
+    justify-content: space-between;
+  }
+
+  .menu-toggle {
+    display: block; /* Show hamburger menu */
+  }
+
+  .navbar-left {
+    flex-grow: 0; /* Stop it from growing */
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .card.large-card {
+    grid-column: span 1; /* Make large cards take up one column */
+  }
+}
+
+@media screen and (max-width: 576px) {
+  .navbar-left h2 {
+    display: none; /* Hide welcome message on very small screens */
+  }
+
+  .navbar-left {
+    position: static; /* Reset position */
+    transform: none;
+  }
+
+  .action-buttons {
+    flex-direction: column;
+  }
+}
+
+/* ======================================================= */
+/* =========== SUBSCRIPTION PAGE STYLES ================== */
+/* ======================================================= */
+.subscribe-page {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 2rem 1rem;
+}
+
+.pricing-container {
+  width: 100%;
+  max-width: 1100px;
+}
+
+.pricing-header {
+  text-align: center;
+  margin-bottom: 3rem;
+}
+
+.pricing-header h1 {
+  font-size: 2.5rem;
+  color: var(--white);
+  margin-bottom: 0.5rem;
+}
+
+.pricing-header p {
+  color: var(--slate);
+  font-size: 1.1rem;
+}
+
+.back-link {
+  display: inline-block;
+  color: var(--cyan);
+  text-decoration: none;
+  margin-bottom: 1.5rem;
+  transition: color 0.3s;
+}
+.back-link:hover {
+  color: var(--white);
+}
+.back-link i {
+  margin-right: 0.5rem;
+}
+
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+}
+
+.plan-card {
+  background-color: var(--panel);
+  padding: 2rem;
+  border-radius: 12px;
+  text-align: center;
+  border: 2px solid transparent;
+  transition: transform 0.3s, border-color 0.3s;
+  position: relative;
+}
+
+.plan-card:hover {
+  transform: translateY(-10px);
+}
+
+.plan-card.recommended {
+  border-color: var(--cyan);
+  transform: scale(1.05);
+}
+
+.plan-card .badge {
+  position: absolute;
+  top: -15px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: var(--cyan);
+  color: var(--navy);
+  padding: 0.3rem 1rem;
+  border-radius: 20px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.plan-card h3 {
+  font-size: 1.5rem;
+  color: var(--slate);
+  margin-bottom: 1.5rem;
+}
+
+.plan-card .price {
+  font-size: 3rem;
+  font-weight: 700;
+  color: var(--white);
+  margin-bottom: 2rem;
+}
+
+.plan-card .price sup {
+  font-size: 1.5rem;
+  font-weight: 500;
+  top: -20px;
+}
+
+.plan-card .price span {
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--slate);
+}
+
+.plan-card .features {
+  list-style: none;
+  text-align: left;
+  margin-bottom: 2.5rem;
+  color: var(--slate);
+}
+
+.plan-card .features li {
+  margin-bottom: 1rem;
+}
+
+.plan-card .features i {
+  color: var(--green);
+  margin-right: 0.8rem;
+}
+
+/* Responsive adjustments for the pricing grid */
+@media screen and (max-width: 992px) {
+  .pricing-grid {
+    grid-template-columns: 1fr;
+    max-width: 400px;
+    margin: 0 auto;
+  }
+
+  .plan-card.recommended {
+    transform: scale(1); /* Reset scaling for stacked view */
+  }
+}
+
+/* ==Payment page styles */
+/* ======================================================= */
+/* ============== PAYMENT PAGE STYLES ==================== */
+/* ======================================================= */
+.payment-container {
+  width: 100%;
+  max-width: 900px;
+}
+
+.payment-layout {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 2rem;
+  margin-top: 2rem;
+}
+
+/* Order Summary Styles */
+.order-summary {
+  background-color: var(--panel);
+  padding: 2rem;
+  border-radius: 12px;
+  height: fit-content; /* Make it only as tall as its content */
+}
+
+.order-summary h3 {
+  color: var(--slate);
+  font-weight: 500;
+  margin-bottom: 1.5rem;
+}
+
+.order-item,
+.order-total {
+  display: flex;
+  justify-content: space-between;
+  font-size: 1rem;
+  margin-bottom: 1rem;
+}
+
+.order-total {
+  font-weight: 700;
+  font-size: 1.2rem;
+  margin-top: 1rem;
+  color: var(--white);
+}
+
+.order-summary hr {
+  border: none;
+  height: 1px;
+  background-color: var(--deep-navy);
+  margin: 1rem 0;
+}
+
+/* Payment Form Styles */
+.payment-form {
+  background-color: var(--panel);
+  padding: 2rem;
+  border-radius: 12px;
+}
+
+.payment-form h3 {
+  color: var(--slate);
+  font-weight: 500;
+  margin-bottom: 1.5rem;
+}
+
+.form-group {
+  margin-bottom: 1.5rem;
+}
+
+.form-group label {
+  display: block;
+  color: var(--slate);
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 0.8rem 1rem;
+  background-color: var(--deep-navy);
+  border: 1px solid var(--slate);
+  border-radius: 8px;
+  color: var(--white);
+  font-size: 1rem;
+}
+.form-group input:focus {
+  outline: none;
+  border-color: var(--cyan);
+}
+
+.input-with-icon {
+  position: relative;
+}
+.input-with-icon input {
+  padding-right: 3rem; /* Make space for icon */
+}
+.input-with-icon i {
+  position: absolute;
+  right: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--slate);
+  font-size: 1.5rem;
+}
+
+.form-row {
+  display: flex;
+  gap: 1.5rem;
+}
+.form-row .form-group {
+  flex: 1;
+}
+
+.btn-pay {
+  width: 100%;
+  font-size: 1.1rem;
+}
+.btn-pay i {
+  margin-right: 0.5rem;
+}
+
+.secure-payment-info {
+  text-align: center;
+  color: var(--slate);
+  font-size: 0.9rem;
+  margin-top: 1.5rem;
+}
+.secure-payment-info i {
+  color: var(--green);
+}
+
+/* Responsive Styles for Payment Page */
+@media screen and (max-width: 992px) {
+  .payment-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.page-content.hidden {
+  display: none;
+}
+
+/* ======================================================= */
+/* ================== MODAL STYLES ======================= */
+/* ======================================================= */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(10, 25, 47, 0.8);
+  z-index: 2000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.modal-content {
+  background-color: var(--panel);
+  padding: 2rem;
+  border-radius: 12px;
+  width: 90%;
+  max-width: 500px;
+  position: relative;
+  color: var(--white);
+}
+
+.modal-close {
+  position: absolute;
+  top: 10px;
+  right: 15px;
+  background: none;
+  border: none;
+  color: var(--slate);
+  font-size: 2rem;
+  cursor: pointer;
+}
+
+.modal-content h3 {
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+.modal-content .form-group select {
+  width: 100%;
+  padding: 0.8rem 1rem;
+  background-color: var(--deep-navy);
+  border: 1px solid var(--slate);
+  border-radius: 8px;
+  color: var(--white);
+  font-size: 1rem;
+}
+.modal-content .form-group select:focus {
+  outline: none;
+  border-color: var(--cyan);
+}
+/* ======== new page===== */
+/* ======================================================= */
+/* ================= MY RULES PAGE STYLES ================ */
+/* ======================================================= */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+  padding: 1.5rem 0;
+  border-bottom: 1px solid var(--panel);
+}
+
+.page-header h1 {
+  color: var(--white);
+}
+
+.page-header .btn {
+  width: auto; /* Override default button width */
+}
+.page-header .btn i {
+  margin-right: 0.5rem;
+}
+
+.rules-category {
+  color: var(--slate);
+  font-weight: 500;
+  margin-top: 2rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--deep-navy);
+}
+
+.rules-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+}
+
+.rule-card {
+  background-color: var(--panel);
+  border-radius: 8px;
+  padding: 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-left: 4px solid var(--cyan);
+  transition: background-color 0.3s;
+}
+
+.rule-card.inactive {
+  border-left-color: var(--slate);
+}
+
+.rule-card.inactive .rule-name,
+.rule-card.inactive .rule-value {
+  color: var(--slate);
+  text-decoration: line-through;
+}
+
+.rule-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.rule-name {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--white);
+  margin-bottom: 0.25rem;
+}
+
+.rule-value {
+  font-size: 0.9rem;
+  color: var(--cyan);
+  font-weight: 500;
+}
+
+.rule-controls {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.btn-icon {
+  background: none;
+  border: none;
+  color: var(--slate);
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: color 0.3s;
+}
+
+.btn-icon:hover {
+  color: var(--cyan);
+}
+.btn-icon.btn-delete:hover {
+  color: var(--loss-red);
+}
+
+/* ======= TOGGLE SWITCH STYLES ======= */
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 24px;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: var(--deep-navy);
+  transition: 0.4s;
+  border-radius: 24px;
+}
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 18px;
+  width: 18px;
+  left: 3px;
+  bottom: 3px;
+  background-color: var(--slate);
+  transition: 0.4s;
+  border-radius: 50%;
+}
+
+input:checked + .slider {
+  background-color: var(--green);
+}
+
+input:checked + .slider:before {
+  transform: translateX(20px);
+  background-color: var(--white);
+}
+
+/* ======================================================= */
+/* =========== COOLDOWN & NEW MODAL STYLES =============== */
+/* ======================================================= */
+
+/* Cooldown Settings Panel */
+.cooldown-settings {
+  background-color: var(--panel);
+  border-radius: 8px;
+  padding: 1.5rem;
+  margin-top: 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-left: 4px solid var(--cyan);
+}
+
+.cooldown-info h4 {
+  color: var(--white);
+  margin-bottom: 0.25rem;
+}
+.cooldown-info h4 i {
+  margin-right: 0.5rem;
+  color: var(--cyan);
+}
+.cooldown-info p {
+  color: var(--slate);
+  font-size: 0.9rem;
+}
+
+.cooldown-control {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+.cooldown-control select {
+  background-color: var(--deep-navy);
+  border: 1px solid var(--slate);
+  color: var(--white);
+  padding: 0.6rem;
+  border-radius: 6px;
+}
+
+/* Redesigned Modal Form */
+#rule-fields input.hidden,
+#rule-fields select.hidden {
+  display: none;
+}
+#rule-fields input,
+#rule-fields select {
+  width: 100%;
+  margin-top: 1rem;
+}
+
+#rule-fields .form-row {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-end; /* Align items to the bottom */
+}
+#rule-fields .form-row .form-group {
+  flex: 1;
+  margin-bottom: 0;
+}
+#rule-fields .form-row label {
+  font-size: 0.8rem; /* Smaller labels for row items */
+}

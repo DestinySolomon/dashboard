@@ -1,0 +1,1791 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Co-Trader | Trading Dashboard</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+    <style>
+      :root {
+        --deep-navy: #0a192f;
+        --navy: #071226;
+        --panel: #112240;
+        --cyan: #3bafda;
+        --green: #3ddc97;
+        --white: #e6f1ff;
+        --slate: #8892b0;
+        --loss-red: #e96d76;
+      }
+
+      body {
+        background-color: var(--deep-navy);
+        color: var(--white);
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        overflow-x: hidden;
+      }
+
+      /* Sidebar Styles */
+      .sidebar {
+        background-color: var(--navy);
+        height: 100vh;
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 250px;
+        padding: 20px 0;
+        transition: all 0.3s;
+        z-index: 1000;
+        box-shadow: 3px 0 10px rgba(0, 0, 0, 0.2);
+        overflow-y: auto;
+      }
+
+      .sidebar-header {
+        padding: 0 20px 20px;
+        border-bottom: 1px solid var(--panel);
+        margin-bottom: 20px;
+      }
+
+      .logo {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--cyan);
+        text-decoration: none;
+      }
+
+      .sidebar-menu {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+
+      .sidebar-menu li {
+        margin-bottom: 5px;
+      }
+
+      .sidebar-menu a {
+        display: flex;
+        align-items: center;
+        padding: 12px 20px;
+        color: var(--slate);
+        text-decoration: none;
+        transition: all 0.3s;
+      }
+
+      .sidebar-menu a:hover,
+      .sidebar-menu a.active {
+        background-color: var(--panel);
+        color: var(--cyan);
+        border-left: 4px solid var(--cyan);
+      }
+
+      .sidebar-menu i {
+        margin-right: 10px;
+        width: 20px;
+        text-align: center;
+      }
+
+      /* Main Content */
+      .main-content {
+        margin-left: 250px;
+        padding: 20px;
+        transition: all 0.3s;
+        min-height: 100vh;
+      }
+
+      /* Top Navigation */
+      .top-nav {
+        background-color: var(--panel);
+        border-radius: 10px;
+        padding: 15px 25px;
+        margin-bottom: 25px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .welcome-message h1 {
+        font-size: 1.8rem;
+        margin-bottom: 5px;
+        color: var(--white);
+      }
+
+      .welcome-message p {
+        color: var(--slate);
+        margin: 0;
+      }
+
+      .nav-icons {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+      }
+
+      .notification-icon,
+      .user-profile {
+        position: relative;
+        cursor: pointer;
+      }
+
+      .notification-badge {
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        background-color: var(--loss-red);
+        color: white;
+        border-radius: 50%;
+        width: 18px;
+        height: 18px;
+        font-size: 0.7rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .user-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background-color: var(--cyan);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        color: var(--deep-navy);
+      }
+
+      .subscription-badge {
+        position: absolute;
+        bottom: -2px;
+        right: -2px;
+        background-color: var(--green);
+        color: var(--deep-navy);
+        border-radius: 50%;
+        width: 16px;
+        height: 16px;
+        font-size: 0.6rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid var(--panel);
+      }
+
+      .user-dropdown {
+        position: absolute;
+        top: 50px;
+        right: 0;
+        background-color: var(--panel);
+        border-radius: 8px;
+        width: 200px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        display: none;
+        z-index: 100;
+      }
+
+      .user-dropdown.show {
+        display: block;
+      }
+
+      .user-dropdown-item {
+        padding: 12px 15px;
+        border-bottom: 1px solid var(--navy);
+        color: var(--white);
+        text-decoration: none;
+        display: block;
+      }
+
+      .user-dropdown-item:last-child {
+        border-bottom: none;
+      }
+
+      .user-dropdown-item:hover {
+        background-color: var(--navy);
+        color: var(--cyan);
+      }
+
+      /* Dashboard Cards */
+      .dashboard-card {
+        background-color: var(--panel);
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 25px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        transition: transform 0.3s;
+        height: 100%;
+      }
+
+      .dashboard-card:hover {
+        transform: translateY(-5px);
+      }
+
+      .card-title {
+        font-size: 1rem;
+        color: var(--slate);
+        margin-bottom: 10px;
+      }
+
+      .card-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--white);
+      }
+
+      .card-change.positive {
+        color: var(--green);
+      }
+
+      .card-change.negative {
+        color: var(--loss-red);
+      }
+
+      .status-indicator {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 5px;
+      }
+
+      .status-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+      }
+
+      .status-active {
+        background-color: var(--green);
+      }
+
+      .status-inactive {
+        background-color: var(--loss-red);
+      }
+
+      /* Section Styles */
+      .dashboard-section {
+        background-color: var(--panel);
+        border-radius: 10px;
+        padding: 25px;
+        margin-bottom: 25px;
+      }
+
+      .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+      }
+
+      .section-title {
+        font-size: 1.5rem;
+        color: var(--green);
+      }
+
+      .btn-primary {
+        background-color: var(--cyan);
+        border: none;
+        color: var(--deep-navy);
+        font-weight: 600;
+        padding: 8px 16px;
+      }
+
+      .btn-primary:hover {
+        background-color: var(--green);
+      }
+
+      /* List Items */
+      .list-item {
+        background-color: var(--navy);
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .item-details {
+        flex-grow: 1;
+      }
+
+      .item-main {
+        font-weight: 600;
+        color: var(--cyan);
+        margin-bottom: 5px;
+      }
+
+      .item-sub {
+        color: var(--slate);
+        font-size: 0.9rem;
+      }
+
+      .item-actions {
+        display: flex;
+        gap: 10px;
+      }
+
+      .btn-icon {
+        background: none;
+        border: none;
+        color: var(--slate);
+        cursor: pointer;
+        transition: color 0.3s;
+        padding: 5px;
+      }
+
+      .btn-icon:hover {
+        color: var(--cyan);
+      }
+
+      .locked-indicator {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        color: var(--cyan);
+        margin-left: 10px;
+      }
+
+      /* Rules Section Specific Styles */
+      .rules-section {
+        background-color: var(--panel);
+        border-radius: 10px;
+        padding: 25px;
+        margin-bottom: 25px;
+      }
+
+      .rule-type-selector {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 25px;
+        border-bottom: 1px solid var(--navy);
+        padding-bottom: 15px;
+      }
+
+      .rule-type-btn {
+        background: none;
+        border: none;
+        color: var(--slate);
+        padding: 10px 20px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s;
+      }
+
+      .rule-type-btn.active {
+        background-color: var(--cyan);
+        color: var(--deep-navy);
+      }
+
+      .rule-form {
+        display: none;
+      }
+
+      .rule-form.active {
+        display: block;
+      }
+
+      .form-group {
+        margin-bottom: 20px;
+      }
+
+      .form-label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--white);
+        font-weight: 600;
+      }
+
+      .form-control {
+        width: 100%;
+        padding: 12px;
+        background-color: var(--navy);
+        border: 1px solid var(--slate);
+        border-radius: 5px;
+        color: var(--white);
+        font-size: 1rem;
+      }
+
+      .form-control:focus {
+        outline: none;
+        border-color: var(--cyan);
+      }
+
+      .form-text {
+        color: var(--slate);
+        font-size: 0.85rem;
+        margin-top: 5px;
+      }
+
+      .days-selector {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 10px;
+      }
+
+      .day-checkbox {
+        display: none;
+      }
+
+      .day-label {
+        padding: 8px 15px;
+        background-color: var(--navy);
+        border: 1px solid var(--slate);
+        border-radius: 5px;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+
+      .day-checkbox:checked + .day-label {
+        background-color: var(--cyan);
+        color: var(--deep-navy);
+        border-color: var(--cyan);
+      }
+
+      .time-inputs {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+      }
+
+      .time-inputs .form-control {
+        flex: 1;
+      }
+
+      .error-message {
+        color: var(--loss-red);
+        font-size: 0.9rem;
+        margin-top: 5px;
+        display: none;
+      }
+
+      .validation-error {
+        border-color: var(--loss-red) !important;
+      }
+
+      .rr-input-container {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .rr-input-container input {
+        text-align: center;
+      }
+
+      .rr-separator {
+        color: var(--slate);
+        font-weight: bold;
+      }
+
+      .active-rules {
+        margin-top: 30px;
+      }
+
+      .rules-list {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      .rule-item {
+        background-color: var(--navy);
+        padding: 20px;
+        border-radius: 8px;
+        border-left: 4px solid var(--cyan);
+      }
+
+      .rule-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+      }
+
+      .rule-title {
+        font-weight: 600;
+        color: var(--cyan);
+        font-size: 1.1rem;
+      }
+
+      .rule-type-badge {
+        background-color: var(--cyan);
+        color: var(--deep-navy);
+        padding: 3px 8px;
+        border-radius: 12px;
+        font-size: 0.8rem;
+        font-weight: 600;
+      }
+
+      .rule-details {
+        color: var(--slate);
+        font-size: 0.9rem;
+        line-height: 1.5;
+      }
+
+      .no-rules-message {
+        text-align: center;
+        color: var(--slate);
+        padding: 40px 20px;
+        font-style: italic;
+      }
+
+      /* Mobile Responsiveness */
+      @media (max-width: 992px) {
+        .sidebar {
+          width: 70px;
+          overflow: hidden;
+        }
+
+        .sidebar .menu-text {
+          display: none;
+        }
+
+        .sidebar-header {
+          padding: 0 15px 20px;
+        }
+
+        .logo span {
+          display: none;
+        }
+
+        .main-content {
+          margin-left: 70px;
+        }
+
+        .sidebar-menu a {
+          padding: 12px 15px;
+          justify-content: center;
+        }
+
+        .sidebar-menu i {
+          margin-right: 0;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .top-nav {
+          flex-direction: row;
+          align-items: center;
+          gap: 15px;
+        }
+
+        .welcome-message h1 {
+          font-size: 1.5rem;
+        }
+
+        .nav-icons {
+          align-self: center;
+        }
+
+        .rule-type-selector {
+          flex-direction: column;
+          gap: 10px;
+        }
+
+        .time-inputs {
+          flex-direction: column;
+          gap: 10px;
+        }
+
+        .rr-input-container {
+          flex-direction: column;
+          gap: 5px;
+        }
+
+        .rr-separator {
+          transform: rotate(90deg);
+        }
+      }
+
+      @media (max-width: 576px) {
+        .sidebar {
+          width: 0;
+          padding: 0;
+        }
+
+        .main-content {
+          margin-left: 0;
+          padding-top: 80px;
+        }
+
+        .top-nav {
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          z-index: 1050;
+          margin: 0;
+          border-radius: 0;
+          padding: 10px 15px;
+          flex-direction: row;
+          justify-content: space-between;
+          align-items: center;
+          height: 70px;
+          display: grid;
+          grid-template-columns: auto 1fr auto;
+          gap: 15px;
+        }
+
+        .mobile-menu-toggle {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          background: var(--cyan);
+          color: var(--deep-navy);
+          border: none;
+          border-radius: 5px;
+          width: 40px;
+          height: 40px;
+          font-size: 1.2rem;
+          grid-column: 1;
+        }
+
+        .welcome-message {
+          grid-column: 2;
+          text-align: center;
+          margin: 0;
+        }
+
+        .welcome-message h1 {
+          font-size: 1.2rem;
+          margin-bottom: 0;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        .welcome-message p {
+          display: none;
+        }
+
+        .nav-icons {
+          grid-column: 3;
+          flex-shrink: 0;
+          justify-self: end;
+        }
+
+        .sidebar.mobile-open {
+          width: 250px;
+          padding: 20px 0;
+        }
+
+        .sidebar.mobile-open .menu-text {
+          display: inline;
+        }
+
+        .sidebar.mobile-open .logo span {
+          display: inline;
+        }
+
+        .rule-header {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 10px;
+        }
+
+        .rule-actions {
+          width: 100%;
+          justify-content: flex-end;
+        }
+
+        .list-item {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+
+        .item-actions {
+          margin-top: 10px;
+          width: 100%;
+          justify-content: flex-end;
+        }
+      }
+
+      .mobile-menu-toggle {
+        display: none;
+      }
+
+      .section-content {
+        display: none;
+      }
+
+      .section-content.active {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Mobile Menu Toggle -->
+    <button class="mobile-menu-toggle">
+      <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="sidebar-header">
+        <a href="#" class="logo">
+          <i class="fas fa-robot"></i>
+          <span>Co-Trader</span>
+        </a>
+      </div>
+      <ul class="sidebar-menu">
+        <li>
+          <a href="#" class="active" data-section="dashboard">
+            <i class="fas fa-tachometer-alt"></i>
+            <span class="menu-text">Dashboard</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" data-section="my-rules">
+            <i class="fas fa-gavel"></i>
+            <span class="menu-text">My Rules</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" data-section="price-alerts">
+            <i class="fas fa-bell"></i>
+            <span class="menu-text">Price Alerts</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" data-section="locked-trades">
+            <i class="fas fa-lock"></i>
+            <span class="menu-text">Locked Trades</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" data-section="reports">
+            <i class="fas fa-chart-bar"></i>
+            <span class="menu-text">Reports</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" data-section="trade-journal">
+            <i class="fas fa-book"></i>
+            <span class="menu-text">Trade Journal</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" data-section="discipline-score">
+            <i class="fas fa-star"></i>
+            <span class="menu-text">Discipline Score</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" data-section="account-connection">
+            <i class="fas fa-link"></i>
+            <span class="menu-text">Account Connection</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" data-section="settings">
+            <i class="fas fa-cog"></i>
+            <span class="menu-text">Settings</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <!-- Top Navigation -->
+      <div class="top-nav">
+        <div class="welcome-message">
+          <h1 id="page-title">Welcome Back, John</h1>
+          <p id="page-subtitle">Here's your trading overview for today</p>
+        </div>
+        <div class="nav-icons">
+          <div class="notification-icon">
+            <i class="fas fa-bell fa-lg"></i>
+            <span class="notification-badge">3</span>
+          </div>
+          <div class="user-profile">
+            <div class="user-avatar">
+              JT
+              <div class="subscription-badge">
+                <i class="fas fa-check"></i>
+              </div>
+            </div>
+            <div class="user-dropdown">
+              <a href="#" class="user-dropdown-item">
+                <i class="fas fa-user me-2"></i> John Trader
+              </a>
+              <a href="#" class="user-dropdown-item">
+                <i class="fas fa-envelope me-2"></i> john@trader.com
+              </a>
+              <a href="#" class="user-dropdown-item">
+                <i class="fas fa-cog me-2"></i> Settings
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dashboard Content -->
+      <div id="dashboard-content" class="section-content active">
+        <!-- Stats Overview -->
+        <div class="row">
+          <div class="col-md-3 col-sm-6">
+            <div class="dashboard-card">
+              <div class="card-title">Today's P/L</div>
+              <div class="card-value">+$342.50</div>
+              <div class="card-change positive">+1.24%</div>
+            </div>
+          </div>
+          <div class="col-md-3 col-sm-6">
+            <div class="dashboard-card">
+              <div class="card-title">Active Trades</div>
+              <div class="card-value">3</div>
+              <div class="status-indicator">
+                <div class="status-dot status-active"></div>
+                <span>Trading Active</span>
+              </div>
+            </div>
+          </div>
+
+          <!--  -->
+          <div class="col-md-3 col-sm-6">
+            <div class="dashboard-card">
+              <div class="card-title">Rules Status</div>
+              <div class="card-value">5/7 Active</div>
+              <div class="status-indicator">
+                <div class="status-dot status-active"></div>
+                <span>No Violations</span>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3 col-sm-6">
+            <div class="dashboard-card">
+              <div class="card-title">Weekly Progress</div>
+              <div class="card-value">68%</div>
+              <div class="card-change positive">On Track</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Alerts Section -->
+        <div class="dashboard-section">
+          <div class="section-header">
+            <h2 class="section-title">Active Price Alerts</h2>
+            <button class="btn btn-primary">
+              <i class="fas fa-plus me-2"></i> New Alert
+            </button>
+          </div>
+
+          <div class="list-item">
+            <div class="item-details">
+              <div class="item-main">EUR/USD ≥ 1.34263</div>
+              <div class="item-sub">
+                Current: 1.34012 • Created: Today 09:24
+              </div>
+            </div>
+            <div class="item-actions">
+              <button class="btn-icon"><i class="fas fa-edit"></i></button>
+              <button class="btn-icon"><i class="fas fa-trash"></i></button>
+            </div>
+          </div>
+
+          <div class="list-item">
+            <div class="item-details">
+              <div class="item-main">BTC/USD ≤ 48500.00</div>
+              <div class="item-sub">
+                Current: 49231.50 • Created: Yesterday 14:32
+              </div>
+            </div>
+            <div class="item-actions">
+              <button class="btn-icon"><i class="fas fa-edit"></i></button>
+              <button class="btn-icon"><i class="fas fa-trash"></i></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Trades Section -->
+        <div class="dashboard-section">
+          <div class="section-header">
+            <h2 class="section-title">Active Trades</h2>
+            <button class="btn btn-primary">
+              <i class="fas fa-plus me-2"></i> New Trade
+            </button>
+          </div>
+
+          <div class="list-item">
+            <div class="item-details">
+              <div class="item-main">
+                GBP/JPY BUY 0.1 lot
+                <span class="locked-indicator"
+                  ><i class="fas fa-lock"></i> Locked</span
+                >
+              </div>
+              <div class="item-sub">
+                Entry: 184.65 • TP: 185.50 • SL: 184.20 • P/L: +$42.50
+              </div>
+            </div>
+            <div class="item-actions">
+              <button class="btn-icon">
+                <i class="fas fa-chart-line"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="list-item">
+            <div class="item-details">
+              <div class="item-main">XAU/USD SELL 0.05 lot</div>
+              <div class="item-sub">
+                Entry: 1965.30 • TP: 1950.00 • SL: 1980.00 • P/L: -$18.20
+              </div>
+            </div>
+            <div class="item-actions">
+              <button class="btn-icon"><i class="fas fa-lock"></i></button>
+              <button class="btn-icon">
+                <i class="fas fa-chart-line"></i>
+              </button>
+              <button class="btn-icon"><i class="fas fa-times"></i></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Trading Rules Section -->
+        <div class="dashboard-section">
+          <div class="section-header">
+            <h2 class="section-title">Trading Rules</h2>
+            <button class="btn btn-primary">
+              <i class="fas fa-plus me-2"></i> New Rule
+            </button>
+          </div>
+
+          <div class="list-item">
+            <div class="item-details">
+              <div class="item-main">Max 3 Trades Per Day</div>
+              <div class="item-sub">
+                Current: 1 trade • Cool-down: 1 day if violated
+              </div>
+            </div>
+            <div class="item-actions">
+              <button class="btn-icon"><i class="fas fa-edit"></i></button>
+              <button class="btn-icon"><i class="fas fa-trash"></i></button>
+            </div>
+          </div>
+
+          <div class="list-item">
+            <div class="item-details">
+              <div class="item-main">Max 5% Daily Loss</div>
+              <div class="item-sub">
+                Current: 1.2% loss • Cool-down: 1 day if violated
+              </div>
+            </div>
+            <div class="item-actions">
+              <button class="btn-icon"><i class="fas fa-edit"></i></button>
+              <button class="btn-icon"><i class="fas fa-trash"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- My Rules Content -->
+      <div id="my-rules-content" class="section-content">
+        <div class="rules-section">
+          <div class="section-header">
+            <h2 class="section-title">Trading Rules Configuration</h2>
+            <button class="btn btn-primary" id="save-rules">
+              <i class="fas fa-save me-2"></i> Save Rules
+            </button>
+          </div>
+
+          <!-- Rule Type Selector -->
+          <div class="rule-type-selector">
+            <button class="rule-type-btn active" data-type="daily">
+              Daily Rules
+            </button>
+            <button class="rule-type-btn" data-type="weekly">
+              Weekly Rules
+            </button>
+          </div>
+
+          <!-- Daily Rules Form -->
+          <form id="daily-rules-form" class="rule-form active">
+            <div class="form-group">
+              <label class="form-label" for="max-trades-daily"
+                >Max Trades Per Day *</label
+              >
+              <input
+                type="number"
+                class="form-control"
+                id="max-trades-daily"
+                min="1"
+                max="50"
+                placeholder="e.g., 5"
+                required
+              />
+              <div class="form-text">
+                Maximum number of trades allowed in a single day
+              </div>
+              <div class="error-message" id="trades-error-daily">
+                This field is required
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Max Daily Risk to Reward Ratio *</label>
+              <div class="rr-input-container">
+                <input
+                  type="number"
+                  class="form-control"
+                  id="risk-daily"
+                  min="1"
+                  max="10"
+                  placeholder="1"
+                  required
+                />
+                <span class="rr-separator">:</span>
+                <input
+                  type="number"
+                  class="form-control"
+                  id="reward-daily"
+                  min="1"
+                  max="10"
+                  placeholder="2"
+                  required
+                />
+              </div>
+              <div class="form-text">
+                Maximum risk to reward ratio for daily trades (e.g., 1:2 means
+                you risk 1 to gain 2)
+              </div>
+              <div class="error-message" id="rr-error-daily">
+                Both risk and reward values are required
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="max-loss-daily"
+                >Max % Daily Loss *</label
+              >
+              <input
+                type="number"
+                class="form-control"
+                id="max-loss-daily"
+                min="0.1"
+                max="100"
+                step="0.1"
+                placeholder="e.g., 5"
+                required
+              />
+              <div class="form-text">
+                Maximum percentage of account balance you can lose in a day
+              </div>
+              <div class="error-message" id="loss-error-daily">
+                This field is required
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Days Not to Trade</label>
+              <div class="days-selector">
+                <input
+                  type="checkbox"
+                  id="monday"
+                  class="day-checkbox"
+                  value="monday"
+                />
+                <label for="monday" class="day-label">Mon</label>
+
+                <input
+                  type="checkbox"
+                  id="tuesday"
+                  class="day-checkbox"
+                  value="tuesday"
+                />
+                <label for="tuesday" class="day-label">Tue</label>
+
+                <input
+                  type="checkbox"
+                  id="wednesday"
+                  class="day-checkbox"
+                  value="wednesday"
+                />
+                <label for="wednesday" class="day-label">Wed</label>
+
+                <input
+                  type="checkbox"
+                  id="thursday"
+                  class="day-checkbox"
+                  value="thursday"
+                />
+                <label for="thursday" class="day-label">Thu</label>
+
+                <input
+                  type="checkbox"
+                  id="friday"
+                  class="day-checkbox"
+                  value="friday"
+                />
+                <label for="friday" class="day-label">Fri</label>
+
+                <input
+                  type="checkbox"
+                  id="saturday"
+                  class="day-checkbox"
+                  value="saturday"
+                />
+                <label for="saturday" class="day-label">Sat</label>
+
+                <input
+                  type="checkbox"
+                  id="sunday"
+                  class="day-checkbox"
+                  value="sunday"
+                />
+                <label for="sunday" class="day-label">Sun</label>
+              </div>
+              <div class="form-text">
+                Select days when trading should be blocked
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Trading Hours</label>
+              <div class="time-inputs">
+                <input type="time" class="form-control" id="start-time-daily" />
+                <span>to</span>
+                <input type="time" class="form-control" id="end-time-daily" />
+              </div>
+              <div class="form-text">
+                Set your preferred trading hours for the day
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="max-profit-daily"
+                >Max Daily Profit (Number of Wins) *</label
+              >
+              <input
+                type="number"
+                class="form-control"
+                id="max-profit-daily"
+                min="1"
+                max="50"
+                placeholder="e.g., 3"
+                required
+              />
+              <div class="form-text">
+                Maximum number of profitable trades allowed per day
+              </div>
+              <div class="error-message" id="profit-error-daily">
+                This field is required
+              </div>
+              <div class="error-message" id="profit-trade-error-daily">
+                Max profit cannot be greater than max trades
+              </div>
+            </div>
+          </form>
+
+          <!-- Weekly Rules Form -->
+          <form id="weekly-rules-form" class="rule-form">
+            <div class="form-group">
+              <label class="form-label" for="max-trades-weekly"
+                >Max Trades Per Week *</label
+              >
+              <input
+                type="number"
+                class="form-control"
+                id="max-trades-weekly"
+                min="1"
+                max="100"
+                placeholder="e.g., 15"
+                required
+              />
+              <div class="form-text">
+                Maximum number of trades allowed in a week
+              </div>
+              <div class="error-message" id="trades-error-weekly">
+                This field is required
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label"
+                >Max Weekly Risk to Reward Ratio *</label
+              >
+              <div class="rr-input-container">
+                <input
+                  type="number"
+                  class="form-control"
+                  id="risk-weekly"
+                  min="1"
+                  max="10"
+                  placeholder="1"
+                  required
+                />
+                <span class="rr-separator">:</span>
+                <input
+                  type="number"
+                  class="form-control"
+                  id="reward-weekly"
+                  min="1"
+                  max="10"
+                  placeholder="2"
+                  required
+                />
+              </div>
+              <div class="form-text">
+                Maximum risk to reward ratio for weekly trades (e.g., 1:2 means
+                you risk 1 to gain 2)
+              </div>
+              <div class="error-message" id="rr-error-weekly">
+                Both risk and reward values are required
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="max-loss-weekly"
+                >Max % Weekly Loss *</label
+              >
+              <input
+                type="number"
+                class="form-control"
+                id="max-loss-weekly"
+                min="0.1"
+                max="100"
+                step="0.1"
+                placeholder="e.g., 10"
+                required
+              />
+              <div class="form-text">
+                Maximum percentage of account balance you can lose in a week
+              </div>
+              <div class="error-message" id="loss-error-weekly">
+                This field is required
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="max-profit-weekly"
+                >Max Weekly Profit (Number of Wins) *</label
+              >
+              <input
+                type="number"
+                class="form-control"
+                id="max-profit-weekly"
+                min="1"
+                max="100"
+                placeholder="e.g., 8"
+                required
+              />
+              <div class="form-text">
+                Maximum number of profitable trades allowed per week
+              </div>
+              <div class="error-message" id="profit-error-weekly">
+                This field is required
+              </div>
+              <div class="error-message" id="profit-trade-error-weekly">
+                Max profit cannot be greater than max trades
+              </div>
+            </div>
+          </form>
+
+          <!-- Active Rules Display -->
+          <div class="active-rules">
+            <h3 class="section-title" id="active-rules-title">
+              Active Daily Rules
+            </h3>
+            <div class="rules-list" id="active-daily-rules">
+              <div class="no-rules-message" id="no-daily-rules">
+                No daily rules set yet. Configure your rules above and click
+                "Save Rules".
+              </div>
+            </div>
+
+            <div
+              class="rules-list"
+              id="active-weekly-rules"
+              style="display: none"
+            >
+              <div class="no-rules-message" id="no-weekly-rules">
+                No weekly rules set yet. Configure your rules above and click
+                "Save Rules".
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Other Section Contents (Placeholders) -->
+      <div id="price-alerts-content" class="section-content">
+        <div class="dashboard-section">
+          <h2 class="section-title">Price Alerts</h2>
+          <p>Price alerts functionality will be implemented here.</p>
+        </div>
+      </div>
+
+      <div id="locked-trades-content" class="section-content">
+        <div class="dashboard-section">
+          <h2 class="section-title">Locked Trades</h2>
+          <p>Locked trades functionality will be implemented here.</p>
+        </div>
+      </div>
+
+      <div id="reports-content" class="section-content">
+        <div class="dashboard-section">
+          <h2 class="section-title">Reports</h2>
+          <p>Reports functionality will be implemented here.</p>
+        </div>
+      </div>
+
+      <div id="trade-journal-content" class="section-content">
+        <div class="dashboard-section">
+          <h2 class="section-title">Trade Journal</h2>
+          <p>Trade journal functionality will be implemented here.</p>
+        </div>
+      </div>
+
+      <div id="discipline-score-content" class="section-content">
+        <div class="dashboard-section">
+          <h2 class="section-title">Discipline Score</h2>
+          <p>Discipline score functionality will be implemented here.</p>
+        </div>
+      </div>
+
+      <div id="account-connection-content" class="section-content">
+        <div class="dashboard-section">
+          <h2 class="section-title">Account Connection</h2>
+          <p>Account connection functionality will be implemented here.</p>
+        </div>
+      </div>
+
+      <div id="settings-content" class="section-content">
+        <div class="dashboard-section">
+          <h2 class="section-title">Settings</h2>
+          <p>Settings functionality will be implemented here.</p>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      // Data storage for rules
+      let dailyRules = [];
+      let weeklyRules = [];
+
+      // Page titles for different sections
+      const pageTitles = {
+        dashboard: {
+          title: "Welcome Back, John",
+          subtitle: "Here's your trading overview for today",
+        },
+        "my-rules": {
+          title: "My Trading Rules",
+          subtitle: "Set your daily and weekly trading limits",
+        },
+        "price-alerts": {
+          title: "Price Alerts",
+          subtitle: "Manage your price notification settings",
+        },
+        "locked-trades": {
+          title: "Locked Trades",
+          subtitle: "View and manage your locked trades",
+        },
+        reports: {
+          title: "Trading Reports",
+          subtitle: "Analyze your trading performance",
+        },
+        "trade-journal": {
+          title: "Trade Journal",
+          subtitle: "Record and review your trades",
+        },
+        "discipline-score": {
+          title: "Discipline Score",
+          subtitle: "Track your trading discipline",
+        },
+        "account-connection": {
+          title: "Account Connection",
+          subtitle: "Connect your trading accounts",
+        },
+        settings: {
+          title: "Settings",
+          subtitle: "Configure your Co-Trader preferences",
+        },
+      };
+
+      // Mobile menu toggle
+      document
+        .querySelector(".mobile-menu-toggle")
+        .addEventListener("click", function () {
+          document.querySelector(".sidebar").classList.toggle("mobile-open");
+        });
+
+      // User dropdown toggle
+      document
+        .querySelector(".user-profile")
+        .addEventListener("click", function (e) {
+          e.stopPropagation();
+          document.querySelector(".user-dropdown").classList.toggle("show");
+        });
+
+      // Close dropdown when clicking elsewhere
+      document.addEventListener("click", function () {
+        document.querySelector(".user-dropdown").classList.remove("show");
+      });
+
+      // Sidebar menu navigation
+      document.querySelectorAll(".sidebar-menu a").forEach((link) => {
+        link.addEventListener("click", function (e) {
+          e.preventDefault();
+
+          // Remove active class from all links
+          document.querySelectorAll(".sidebar-menu a").forEach((item) => {
+            item.classList.remove("active");
+          });
+
+          // Add active class to clicked link
+          this.classList.add("active");
+
+          // Get the section to show
+          const sectionId = this.getAttribute("data-section");
+
+          // Hide all section contents
+          document.querySelectorAll(".section-content").forEach((section) => {
+            section.classList.remove("active");
+          });
+
+          // Show the selected section content
+          document
+            .getElementById(`${sectionId}-content`)
+            .classList.add("active");
+
+          // Update page title
+          document.getElementById("page-title").textContent =
+            pageTitles[sectionId].title;
+          document.getElementById("page-subtitle").textContent =
+            pageTitles[sectionId].subtitle;
+
+          // Close mobile menu after selection on small screens
+          if (window.innerWidth <= 576) {
+            document.querySelector(".sidebar").classList.remove("mobile-open");
+          }
+        });
+      });
+
+      // Rule type selector
+      document.querySelectorAll(".rule-type-btn").forEach((btn) => {
+        btn.addEventListener("click", function () {
+          // Remove active class from all buttons
+          document.querySelectorAll(".rule-type-btn").forEach((b) => {
+            b.classList.remove("active");
+          });
+
+          // Add active class to clicked button
+          this.classList.add("active");
+
+          // Get the rule type
+          const ruleType = this.getAttribute("data-type");
+
+          // Hide all rule forms
+          document.querySelectorAll(".rule-form").forEach((form) => {
+            form.classList.remove("active");
+          });
+
+          // Show the selected rule form
+          document
+            .getElementById(`${ruleType}-rules-form`)
+            .classList.add("active");
+
+          // Update active rules display
+          updateActiveRulesDisplay(ruleType);
+        });
+      });
+
+      // Validation for max profit vs max trades
+      function validateProfitTrades(profitInput, tradesInput, errorElement) {
+        const maxProfit = parseInt(profitInput.value);
+        const maxTrades = parseInt(tradesInput.value);
+
+        if (maxProfit && maxTrades && maxProfit > maxTrades) {
+          errorElement.style.display = "block";
+          profitInput.classList.add("validation-error");
+          return false;
+        } else {
+          errorElement.style.display = "none";
+          profitInput.classList.remove("validation-error");
+          return true;
+        }
+      }
+
+      // Validation for risk-reward ratio
+      function validateRiskReward(riskInput, rewardInput, errorElement) {
+        const risk = parseInt(riskInput.value);
+        const reward = parseInt(rewardInput.value);
+
+        if (!risk || !reward) {
+          errorElement.style.display = "block";
+          riskInput.classList.add("validation-error");
+          rewardInput.classList.add("validation-error");
+          return false;
+        } else {
+          errorElement.style.display = "none";
+          riskInput.classList.remove("validation-error");
+          rewardInput.classList.remove("validation-error");
+          return true;
+        }
+      }
+
+      // Form validation
+      function validateForm(formType) {
+        let isValid = true;
+        const form = document.getElementById(`${formType}-rules-form`);
+
+        // Clear previous errors
+        form.querySelectorAll(".error-message").forEach((error) => {
+          error.style.display = "none";
+        });
+        form.querySelectorAll(".form-control").forEach((input) => {
+          input.classList.remove("validation-error");
+        });
+
+        // Check required fields
+        const requiredFields = form.querySelectorAll("input[required]");
+        requiredFields.forEach((field) => {
+          if (!field.value.trim()) {
+            isValid = false;
+            field.classList.add("validation-error");
+            const errorId =
+              field.id.includes("risk") || field.id.includes("reward")
+                ? "rr-error-" + formType
+                : field.id
+                    .replace("max-", "")
+                    .replace("-daily", "-error-daily")
+                    .replace("-weekly", "-error-weekly");
+            document.getElementById(errorId).style.display = "block";
+          }
+        });
+
+        // Check risk-reward validation
+        if (formType === "daily") {
+          const rrValid = validateRiskReward(
+            document.getElementById("risk-daily"),
+            document.getElementById("reward-daily"),
+            document.getElementById("rr-error-daily")
+          );
+          isValid = isValid && rrValid;
+
+          const profitValid = validateProfitTrades(
+            document.getElementById("max-profit-daily"),
+            document.getElementById("max-trades-daily"),
+            document.getElementById("profit-trade-error-daily")
+          );
+          isValid = isValid && profitValid;
+        } else {
+          const rrValid = validateRiskReward(
+            document.getElementById("risk-weekly"),
+            document.getElementById("reward-weekly"),
+            document.getElementById("rr-error-weekly")
+          );
+          isValid = isValid && rrValid;
+
+          const profitValid = validateProfitTrades(
+            document.getElementById("max-profit-weekly"),
+            document.getElementById("max-trades-weekly"),
+            document.getElementById("profit-trade-error-weekly")
+          );
+          isValid = isValid && profitValid;
+        }
+
+        return isValid;
+      }
+
+      // Daily rules validation
+      const maxProfitDaily = document.getElementById("max-profit-daily");
+      const maxTradesDaily = document.getElementById("max-trades-daily");
+      const errorDaily = document.getElementById("profit-trade-error-daily");
+
+      maxProfitDaily.addEventListener("input", () => {
+        validateProfitTrades(maxProfitDaily, maxTradesDaily, errorDaily);
+      });
+
+      maxTradesDaily.addEventListener("input", () => {
+        validateProfitTrades(maxProfitDaily, maxTradesDaily, errorDaily);
+      });
+
+      // Weekly rules validation
+      const maxProfitWeekly = document.getElementById("max-profit-weekly");
+      const maxTradesWeekly = document.getElementById("max-trades-weekly");
+      const errorWeekly = document.getElementById("profit-trade-error-weekly");
+
+      maxProfitWeekly.addEventListener("input", () => {
+        validateProfitTrades(maxProfitWeekly, maxTradesWeekly, errorWeekly);
+      });
+
+      maxTradesWeekly.addEventListener("input", () => {
+        validateProfitTrades(maxProfitWeekly, maxTradesWeekly, errorWeekly);
+      });
+
+      // Update active rules display
+      function updateActiveRulesDisplay(ruleType) {
+        const title = document.getElementById("active-rules-title");
+        const dailyContainer = document.getElementById("active-daily-rules");
+        const weeklyContainer = document.getElementById("active-weekly-rules");
+
+        if (ruleType === "daily") {
+          title.textContent = "Active Daily Rules";
+          dailyContainer.style.display = "flex";
+          weeklyContainer.style.display = "none";
+          renderRules("daily");
+        } else {
+          title.textContent = "Active Weekly Rules";
+          dailyContainer.style.display = "none";
+          weeklyContainer.style.display = "flex";
+          renderRules("weekly");
+        }
+      }
+
+      // Render rules in the active rules section
+      function renderRules(ruleType) {
+        const rules = ruleType === "daily" ? dailyRules : weeklyRules;
+        const container = document.getElementById(`active-${ruleType}-rules`);
+        const noRulesElement = document.getElementById(`no-${ruleType}-rules`);
+
+        if (rules.length === 0) {
+          noRulesElement.style.display = "block";
+          container.innerHTML = "";
+          container.appendChild(noRulesElement);
+        } else {
+          noRulesElement.style.display = "none";
+          container.innerHTML = "";
+
+          rules.forEach((rule, index) => {
+            const ruleElement = document.createElement("div");
+            ruleElement.className = "rule-item";
+            ruleElement.innerHTML = `
+                        <div class="rule-header">
+                            <div class="rule-title">${
+                              ruleType.charAt(0).toUpperCase() +
+                              ruleType.slice(1)
+                            } Trading Limits</div>
+                            <div class="rule-type-badge">${
+                              ruleType.charAt(0).toUpperCase() +
+                              ruleType.slice(1)
+                            }</div>
+                        </div>
+                        <div class="rule-details">
+                            ${generateRuleDetails(rule, ruleType)}
+                        </div>
+                        <div class="rule-actions">
+                            <button class="btn-icon" onclick="editRule('${ruleType}', ${index})"><i class="fas fa-edit"></i></button>
+                            <button class="btn-icon" onclick="deleteRule('${ruleType}', ${index})"><i class="fas fa-trash"></i></button>
+                        </div>
+                    `;
+            container.appendChild(ruleElement);
+          });
+        }
+      }
+
+      // Generate rule details text
+      function generateRuleDetails(rule, ruleType) {
+        let details = `Max Trades: ${rule.maxTrades} | Max R:R: ${rule.riskRewardRatio} | Max Loss: ${rule.maxLoss}%`;
+
+        if (ruleType === "daily") {
+          if (rule.daysNotToTrade && rule.daysNotToTrade.length > 0) {
+            details += ` | No Trade Days: ${rule.daysNotToTrade.join(", ")}`;
+          }
+          if (rule.tradingHours) {
+            details += ` | Trading Hours: ${rule.tradingHours}`;
+          }
+        }
+
+        details += ` | Max Profit: ${rule.maxProfit} wins`;
+        return details;
+      }
+
+      // Save rules functionality
+      document
+        .getElementById("save-rules")
+        .addEventListener("click", function () {
+          const activeForm = document.querySelector(".rule-form.active");
+          const ruleType = activeForm.id.includes("daily") ? "daily" : "weekly";
+
+          // Validate before saving
+          if (!validateForm(ruleType)) {
+            alert(
+              "Please fill all required fields and fix validation errors before saving."
+            );
+            return;
+          }
+
+          // Collect form data
+          const rule = {
+            maxTrades: document.getElementById(`max-trades-${ruleType}`).value,
+            riskRewardRatio: `${
+              document.getElementById(`risk-${ruleType}`).value
+            }:${document.getElementById(`reward-${ruleType}`).value}`,
+            maxLoss: document.getElementById(`max-loss-${ruleType}`).value,
+            maxProfit: document.getElementById(`max-profit-${ruleType}`).value,
+          };
+
+          if (ruleType === "daily") {
+            // Get days not to trade
+            const daysNotToTrade = [];
+            document
+              .querySelectorAll("#daily-rules-form .day-checkbox:checked")
+              .forEach((checkbox) => {
+                daysNotToTrade.push(checkbox.value);
+              });
+            rule.daysNotToTrade = daysNotToTrade;
+
+            // Get trading hours
+            const startTime = document.getElementById("start-time-daily").value;
+            const endTime = document.getElementById("end-time-daily").value;
+            if (startTime && endTime) {
+              rule.tradingHours = `${startTime} to ${endTime}`;
+            }
+          }
+
+          // Add to rules array
+          if (ruleType === "daily") {
+            dailyRules = [rule]; // Replace existing daily rules
+          } else {
+            weeklyRules = [rule]; // Replace existing weekly rules
+          }
+
+          // Update display
+          renderRules(ruleType);
+
+          alert(
+            `${
+              ruleType.charAt(0).toUpperCase() + ruleType.slice(1)
+            } rules saved successfully!`
+          );
+        });
+
+      // Edit rule function
+      function editRule(ruleType, index) {
+        alert(
+          `Edit functionality for ${ruleType} rules would be implemented here`
+        );
+        // This would populate the form with the existing rule data
+      }
+
+      // Delete rule function
+      function deleteRule(ruleType, index) {
+        if (
+          confirm(`Are you sure you want to delete these ${ruleType} rules?`)
+        ) {
+          if (ruleType === "daily") {
+            dailyRules = [];
+          } else {
+            weeklyRules = [];
+          }
+          renderRules(ruleType);
+        }
+      }
+
+      // Initialize dashboard
+      document
+        .querySelector('.sidebar-menu a[data-section="dashboard"]')
+        .click();
+    </script>
+  </body>
+</html>
